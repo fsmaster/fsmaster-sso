@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}fsmaster SSO{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('index') }}">fsmaster&nbsp;SSO</a>
+    <nav>
+      {% if current_user %}
+        <span class="who">{{ current_user['username'] }}{% if current_user['is_admin'] %} (admin){% endif %}</span>
+        {% if current_user['is_admin'] %}
+          <a href="{{ url_for('admin_users') }}">Users</a>
+          <a href="{{ url_for('admin_sps') }}">SAML&nbsp;SPs</a>
+          <a href="{{ url_for('admin_oidc') }}">OIDC</a>
+          <a href="{{ url_for('admin_cert') }}">Certificate</a>
+        {% endif %}
+        <a href="{{ url_for('change_password') }}">Password</a>
+        <a href="{{ url_for('logout') }}">Log&nbsp;out</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+  </main>
+  <footer>Self-built SAML 2.0 Identity Provider &middot; sso.example.com</footer>
+</body>
+</html>

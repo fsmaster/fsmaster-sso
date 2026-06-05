@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Service Providers &middot; admin{% endblock %}
+{% block body %}
+<h1>Service Providers</h1>
+<p class="hint">A Service Provider is an app that trusts this IdP. For Google
+Workspace, create an SSO profile in the Admin console, then paste the
+<em>Entity ID</em> and <em>ACS URL</em> Google generates into the form below.</p>
+
+<table class="grid">
+  <tr><th>ID</th><th>Name</th><th>Entity ID</th><th>ACS URL</th><th>Active</th><th>Actions</th></tr>
+  {% for sp in sps %}
+  <tr>
+    <td>{{ sp['id'] }}</td>
+    <td>{{ sp['name'] }}</td>
+    <td class="mono">{{ sp['entity_id'] }}</td>
+    <td class="mono">{{ sp['acs_url'] }}</td>
+    <td>{{ 'yes' if sp['active'] else 'no' }}</td>
+    <td class="actions">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="sp_id" value="{{ sp['id'] }}">
+        {% if sp['active'] %}<button name="action" value="disable">Disable</button>
+        {% else %}<button name="action" value="enable">Enable</button>{% endif %}
+        <button name="action" value="delete" onclick="return confirm('Delete SP {{ sp['name'] }}?')">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Register Service Provider</h2>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="create">
+  <label>Name <input name="name" placeholder="Google Workspace (Engineering OU)" required></label>
+  <label>Entity ID (SP) <input name="entity_id" class="mono" required></label>
+  <label>ACS URL <input name="acs_url" class="mono" type="url" required></label>
+  <label>Audience (optional; defaults to Entity ID)
+    <input name="audience" class="mono"></label>
+  <label>NameID Format (optional)
+    <input name="nameid_format" class="mono"
+           value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"></label>
+  <label>SP signing certificate PEM (optional)
+    <textarea name="x509_cert" rows="4" class="mono"></textarea></label>
+  <button type="submit">Register</button>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Error{% endblock %}
+{% block body %}
+<h1>Something went wrong</h1>
+<div class="flash error">{{ error.code if error.code else '' }} {{ error.name if error.name else error }}</div>
+{% if error.description %}<p>{{ error.description }}</p>{% endif %}
+<p><a href="{{ url_for('index') }}">Back to start</a></p>
+{% endblock %}

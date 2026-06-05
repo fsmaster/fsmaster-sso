@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Users &middot; admin{% endblock %}
+{% block body %}
+<h1>Users</h1>
+<table class="grid">
+  <tr><th>ID</th><th>Email</th><th>Username</th><th>Admin</th><th>Active</th><th>Actions</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u['id'] }}</td>
+    <td>{{ u['email'] }}</td>
+    <td>{{ u['username'] }}</td>
+    <td>{{ 'yes' if u['is_admin'] else '-' }}</td>
+    <td>{{ 'yes' if u['is_active'] else 'no' }}</td>
+    <td class="actions">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="uid" value="{{ u['id'] }}">
+        {% if u['is_active'] %}<button name="action" value="disable">Disable</button>
+        {% else %}<button name="action" value="enable">Enable</button>{% endif %}
+        {% if u['is_admin'] %}<button name="action" value="revoke_admin">Revoke admin</button>
+        {% else %}<button name="action" value="make_admin">Make admin</button>{% endif %}
+        <button name="action" value="delete" onclick="return confirm('Delete user {{ u['username'] }}?')">Delete</button>
+      </form>
+      <form method="post" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="uid" value="{{ u['id'] }}">
+        <input name="password" type="password" placeholder="new password" required>
+        <button name="action" value="reset_pw">Reset</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Add user</h2>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="create">
+  <label>Email (must equal the user's Google primary email for Workspace SSO)
+    <input name="email" type="email" required>
+  </label>
+  <label>Username <input name="username" required></label>
+  <label>Password <input name="password" type="password" required></label>
+  <label class="checkbox"><input type="checkbox" name="is_admin" value="1"> Administrator</label>
+  <button type="submit">Create user</button>
+</form>
+{% endblock %}

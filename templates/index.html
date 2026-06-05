@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Welcome, {{ current_user['username'] }}</h1>
+<p>You are signed in to the fsmaster SAML Identity Provider.</p>
+
+<h2>Your applications</h2>
+{% if sps %}
+<ul class="sp-list">
+  {% for sp in sps %}
+    {% if sp['active'] %}
+    <li>
+      <span class="sp-name">{{ sp['name'] }}</span>
+      <a class="btn" href="{{ url_for('saml_sso_init', sp=sp['entity_id']) }}">Launch</a>
+    </li>
+    {% endif %}
+  {% endfor %}
+</ul>
+<p class="hint">"Launch" performs IdP-initiated SSO. Most logins are SP-initiated
+(you start at the app, e.g. Gmail, and get redirected here).</p>
+{% else %}
+<p>No Service Providers are registered yet.{% if current_user['is_admin'] %}
+  <a href="{{ url_for('admin_sps') }}">Register one</a>.{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}OIDC clients &middot; admin{% endblock %}
+{% block body %}
+<h1>OIDC clients (relying parties)</h1>
+<p class="hint">One card per client = everything to connect it. For Google Workspace it is a
+two-step handshake (unavoidable — Google only reveals its Redirect URI after you save the
+profile): <strong>①</strong> copy this card's values into Google's <em>Add OIDC profile</em> form,
+then <strong>②</strong> paste the Redirect URI Google shows back into this same card.</p>
+
+{% for c in clients %}
+{% set sec = client_secrets.get(c['id']) %}
+{% set needs_uri = not c['redirect_uris'] or 'oidcrp' not in c['redirect_uris'] %}
+<div class="card gprofile">
+  <div class="cardhead">
+    <h3>{{ c['name'] }}
+      {% if c['active'] %}<span class="badge ok">active</span>{% else %}<span class="badge off">disabled</span>{% endif %}
+    </h3>
+    <form method="post" class="rowactions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="cid" value="{{ c['id'] }}">
+      <button name="action" value="regenerate" onclick="return confirm('New secret for {{ c['name'] }}? The current one stops working until you update Google.')">New secret</button>
+      {% if c['active'] %}<button name="action" value="disable">Disable</button>
+      {% else %}<button name="action" value="enable">Enable</button>{% endif %}
+      <button name="action" value="delete" onclick="return confirm('Delete client {{ c['name'] }}?')">Delete</button>
+    </form>
+  </div>
+
+  <p class="step">① Paste into Google Admin console → <strong>Add OIDC profile</strong></p>
+  <table class="grid kv">
+    <tr><th>SSO profile name</th>
+        <td><input class="copyfield mono" value="{{ c['name'] }}" readonly onclick="this.select()"></td></tr>
+    <tr><th>Client ID</th>
+        <td><input class="copyfield mono" value="{{ c['client_id'] }}" readonly onclick="this.select()"></td></tr>
+    <tr><th>Client secret</th>
+        <td>{% if sec %}<input class="copyfield mono" value="{{ sec }}" readonly onclick="this.select()">
+            {% else %}<span class="hint">Not set — click <strong>New secret</strong> above to generate &amp; reveal it.</span>{% endif %}</td></tr>
+    <tr><th>Issuer URL</th>
+        <td><input class="copyfield mono" value="{{ cfg.BASE_URL }}" readonly onclick="this.select()"></td></tr>
+    <tr><th>Change password URL</th>
+        <td><input class="copyfield mono" value="{{ cfg.BASE_URL }}/change-password" readonly onclick="this.select()"></td></tr>
+  </table>
+
+  <p class="step">② After you click <strong>Save</strong>, Google shows a <strong>Redirect URI</strong>
+     (a <span class="mono">accounts.google.com/oidcrp/…/cb</span> URL — that is Google's own callback).
+     Paste it here:</p>
+  <form method="post" class="redirectform">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="cid" value="{{ c['id'] }}">
+    <input name="redirect_uris" class="copyfield mono" value="{{ c['redirect_uris'] }}"
+           placeholder="https://accounts.google.com/oidcrp/…/cb">
+    <button name="action" value="update_uris">Save</button>
+  </form>
+  {% if needs_uri %}<p class="hint warn">⚠ No Google redirect URI registered yet — sign-in will fail
+     with “redirect_uri is not registered” until you complete step ②.</p>{% endif %}
+</div>
+{% endfor %}
+
+<h2>Create OIDC client</h2>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="create">
+  <label>Name <input name="name" placeholder="Google Workspace (Engineering OU)" required></label>
+  <p class="hint">Leave Redirect URIs empty — you'll paste Google's into the card above after saving the profile.</p>
+  <button type="submit">Create client</button>
+</form>
+{% endblock %}

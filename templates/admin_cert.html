@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Signing certificate &middot; admin{% endblock %}
+{% block body %}
+<h1>IdP signing certificate</h1>
+<p>This is the X.509 certificate that verifies the assertions this IdP signs.
+Upload it to a Service Provider (e.g. as the Google Workspace
+<em>Verification certificate</em>).</p>
+
+<p>
+  <a class="btn" href="{{ url_for('download_cert') }}">Download .pem</a>
+  <a class="btn" href="{{ metadata_url }}">View IdP metadata</a>
+</p>
+
+<h2>Endpoints to give the SP</h2>
+<table class="grid">
+  <tr><th>IdP Entity ID</th><td class="mono">{{ cfg.IDP_ENTITY_ID }}</td></tr>
+  <tr><th>Sign-in (SSO) URL</th><td class="mono">{{ cfg.SSO_URL }}</td></tr>
+  <tr><th>Sign-out URL</th><td class="mono">{{ cfg.BASE_URL }}/logout</td></tr>
+  <tr><th>Change-password URL</th><td class="mono">{{ cfg.BASE_URL }}/change-password</td></tr>
+</table>
+
+<h2>Certificate (PEM)</h2>
+<pre class="mono cert">{{ cert }}</pre>
+
+<p class="hint">To rotate this certificate, regenerate it on the server with
+<code>python scripts/gen_idp_cert.py --force</code>, restart the service, and
+re-upload the new cert to every SP. (Regeneration is intentionally a CLI action,
+not a web button, so a compromised admin session can't silently swap the key.)</p>
+{% endblock %}

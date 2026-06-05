@@ -1,0 +1,21 @@
+[Unit]
+Description=fsmaster SAML 2.0 SSO Identity Provider (gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/sso-idp
+EnvironmentFile=/opt/sso-idp/instance/sso.env
+ExecStart=/opt/sso-idp/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --access-logfile - --error-logfile - wsgi:app
+Restart=on-failure
+RestartSec=3
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

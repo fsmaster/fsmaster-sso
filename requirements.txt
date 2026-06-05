@@ -1,0 +1,6 @@
+# Web framework + WSGI server (general-purpose, NOT SAML libraries).
+Flask>=3.0,<4
+gunicorn>=21,<24
+# General-purpose primitives used by the hand-written SAML code:
+lxml>=5.0          # XML parsing + exclusive C14N
+cryptography>=42   # RSA-SHA256 signing, X.509 cert generation

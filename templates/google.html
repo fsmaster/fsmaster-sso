@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Connect Google Workspace &middot; fsmaster SSO{% endblock %}
+{% block body %}
+<h1>Connect Google Workspace to fsmaster SSO</h1>
+<p>This Identity Provider (<span class="mono">sso.example.com</span>) supports two
+protocols &mdash; pick one. <strong>SAML 2.0</strong> and <strong>OpenID Connect
+(OIDC)</strong> both work with Google Workspace third-party SSO. Everything below
+is public by design (endpoint URLs and the public signing key).</p>
+
+<h2>Option A &mdash; SAML 2.0</h2>
+<table class="grid">
+  <tr><th>IdP&nbsp;Entity&nbsp;ID</th><td class="mono">{{ cfg.IDP_ENTITY_ID }}</td></tr>
+  <tr><th>Sign-in&nbsp;page&nbsp;URL</th><td class="mono">{{ cfg.SSO_URL }}</td></tr>
+  <tr><th>Sign-out&nbsp;page&nbsp;URL</th><td class="mono">{{ cfg.BASE_URL }}/logout</td></tr>
+  <tr><th>Change-password&nbsp;URL</th><td class="mono">{{ cfg.BASE_URL }}/change-password</td></tr>
+  <tr><th>Verification&nbsp;certificate</th><td>Download below &rarr; upload as the
+      <em>Verification certificate</em>.</td></tr>
+</table>
+<p class="dl">
+  <a class="btn" href="{{ url_for('download_cert') }}" download>Download certificate (.pem)</a>
+  <a class="btn ghost" href="{{ cfg.IDP_ENTITY_ID }}">View SAML metadata (XML)</a>
+</p>
+<ol class="steps">
+  <li>Admin console &rarr; <strong>Security &rarr; Authentication &rarr; SSO with third-party
+      IdP</strong> &rarr; <strong>Add SAML profile</strong>.</li>
+  <li>Enter the four URLs above and upload the certificate.</li>
+  <li>Copy the <strong>Entity ID</strong> + <strong>ACS URL</strong> Google generates back to the
+      IdP admin to register the app.</li>
+  <li><strong>Manage SSO profile assignments</strong> &rarr; assign to the chosen
+      <strong>Organizational Unit</strong>.</li>
+</ol>
+
+<h2>Option B &mdash; OpenID Connect (OIDC)</h2>
+<p>Google reads everything else from the <strong>discovery document</strong>, so you
+only enter three things: the Issuer, a Client ID and a Client secret (the
+IdP admin creates the client and gives you the ID + secret).</p>
+<table class="grid">
+  <tr><th>Issuer&nbsp;URL</th><td class="mono">{{ cfg.BASE_URL }}</td></tr>
+  <tr><th>Discovery&nbsp;document</th><td class="mono">{{ cfg.BASE_URL }}/.well-known/openid-configuration</td></tr>
+  <tr><th>Authorization&nbsp;endpoint</th><td class="mono">{{ cfg.BASE_URL }}/oidc/authorize</td></tr>
+  <tr><th>Token&nbsp;endpoint</th><td class="mono">{{ cfg.BASE_URL }}/oidc/token</td></tr>
+  <tr><th>UserInfo&nbsp;endpoint</th><td class="mono">{{ cfg.BASE_URL }}/oidc/userinfo</td></tr>
+  <tr><th>JWKS&nbsp;(public keys)</th><td class="mono">{{ cfg.BASE_URL }}/oidc/jwks</td></tr>
+  <tr><th>Client&nbsp;ID&nbsp;/&nbsp;secret</th><td>Issued by the IdP admin (one per OIDC profile).</td></tr>
+</table>
+<p class="dl">
+  <a class="btn ghost" href="{{ cfg.BASE_URL }}/.well-known/openid-configuration">View discovery (JSON)</a>
+  <a class="btn ghost" href="{{ cfg.BASE_URL }}/oidc/jwks">View JWKS (JSON)</a>
+</p>
+<ol class="steps">
+  <li>Ask the IdP admin to create an OIDC client and send you the
+      <strong>Client ID</strong> + <strong>Client secret</strong> (and the redirect URI Google
+      shows must be registered on it).</li>
+  <li>Admin console &rarr; <strong>SSO with third-party IdP</strong> &rarr;
+      <strong>Add OIDC profile</strong>.</li>
+  <li>Enter <strong>Issuer URL</strong> = <span class="mono">{{ cfg.BASE_URL }}</span>,
+      plus the Client ID and Client secret.</li>
+  <li><strong>Manage SSO profile assignments</strong> &rarr; assign to the chosen
+      <strong>Organizational Unit</strong>.</li>
+</ol>
+
+<p class="hint">For both protocols: each user&rsquo;s sign-in email must match their Google
+primary email, and assignment is per-OU. Keep a Super Admin signed in separately
+while testing &mdash; Super Admins always bypass SSO at
+<span class="mono">accounts.google.com</span>, so a misconfiguration can&rsquo;t lock
+you out.</p>
+{% endblock %}

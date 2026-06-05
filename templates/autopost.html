@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Signing you in&hellip;</title>
+</head>
+<body onload="document.forms[0].submit()">
+  <noscript><p>JavaScript is disabled. Click the button to continue.</p></noscript>
+  <!-- HTTP-POST binding: the browser POSTs the signed SAML Response to the SP's ACS. -->
+  <form method="post" action="{{ acs }}">
+    <input type="hidden" name="SAMLResponse" value="{{ saml_response }}">
+    {% if relay_state %}<input type="hidden" name="RelayState" value="{{ relay_state }}">{% endif %}
+    <noscript><button type="submit">Continue</button></noscript>
+  </form>
+  <p>Signing you in&hellip;</p>
+</body>
+</html>
